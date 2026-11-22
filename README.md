@@ -54,6 +54,21 @@ and game windows behave consistently. Images and existing public paths are retai
 dataset in the browser, using the bundled Sanity client. CMS schemas, content,
 permissions and origins are not changed by frontend builds.
 
+The **Featured Event** reads the most recently updated published Event Card.
+It stays visible after its event date until a maintainer publishes a replacement,
+turns **Show on Website** off, or selects an optional **Scheduled window**.
+Start/stop times are entered in Edmonton time in Studio and stored as UTC instants.
+The start is inclusive and the stop is exclusive; either boundary may be omitted.
+Manual mode ignores retained schedule values. Existing documents default to on
+and visible until replaced, without a content migration. A hidden or scheduled
+latest record never falls back to an older poster.
+
+Event reads bypass the Sanity API CDN. Visible tabs check for published edits
+every 60 seconds and refresh on reconnect, tab return or back/forward restoration.
+Scheduled boundaries also apply locally without a reload. A temporary failed
+refresh preserves the last loaded event while still respecting its stop time.
+The display schedule is separate from the event date and Google Calendar times.
+
 The annual calendar reads the published calendar for the current Edmonton year
 and includes past and upcoming events from January through December. Other years
 are not relabeled or reused. If the current-year calendar is missing or cannot

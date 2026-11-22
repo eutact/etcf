@@ -6,8 +6,8 @@ export default function UpcomingEvents() {
         <div className={"relative z-10 text-center"}>
           {"\n            "}
           <h2 className={"text-3xl md:text-4xl font-bold text-white"}>
-            {"Upcoming "}
-            <span className={"text-yellow-300"}>{"Events"}</span>
+            {"Featured "}
+            <span className={"text-yellow-300"}>{"Event"}</span>
           </h2>
           {"\n            "}
           <p className={"text-center text-lg text-gray-200 mt-3 mb-10"}>
@@ -33,7 +33,7 @@ export default function UpcomingEvents() {
               <img
                 id={"event-image"}
                 src={"images/events/willupdate.png"}
-                alt={"Upcoming Event Poster"}
+                alt={"ETCF featured event poster"}
               />
               {"\n                "}
             </div>

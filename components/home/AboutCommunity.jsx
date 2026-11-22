@@ -110,7 +110,7 @@ export default function AboutCommunity() {
               <p>
                 ETCF gathers for Tamil Holy Mass at St. Theresa’s Catholic
                 Church, 7508 29 Avenue NW, Edmonton, Alberta T6K 3Y8. Check our{" "}
-                <a href="#event-section">upcoming event details</a> for the
+                <a href="#event-section">featured event details</a> for the
                 confirmed date, time and registration information before
                 travelling. You can also find parish information on the{" "}
                 <a href="https://sttheresa.caedm.ca/contact/">

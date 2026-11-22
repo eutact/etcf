@@ -1,4 +1,5 @@
 const { safeLink, safeImage } = require('./safe-url.cjs');
+const { eventQuery, eventVisibility } = require('./event-visibility.cjs');
 
 (function () {
     const SANITY_PROJECT_ID = 'xx91ckl7';
@@ -15,12 +16,12 @@ const { safeLink, safeImage } = require('./safe-url.cjs');
         }
     }
 
-    function getClient() {
+    function getClient(useCdn = true) {
         if (!window.SanityClient || !window.SanityClient.createClient) return null;
         return window.SanityClient.createClient({
             projectId: SANITY_PROJECT_ID,
             dataset: SANITY_DATASET,
-            useCdn: true,
+            useCdn,
             perspective: 'published',
             apiVersion: '2025-06-27',
             requestTagPrefix: 'website',
@@ -41,19 +42,15 @@ const { safeLink, safeImage } = require('./safe-url.cjs');
         return `${year}-${month}-${day}`;
     }
 
-    function isFutureOrToday(dateString) {
-        return /^\d{4}-\d{2}-\d{2}$/.test(dateString || '') && dateString >= edmontonTodayYmd();
-    }
-
     function formatEventDate(dateString) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString || '')) return 'Date to be announced';
         const [year, month, day] = dateString.split('-').map(Number);
-        return new Date(year, month - 1, day).toLocaleDateString('en-CA', {
+        return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-CA', {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
             day: 'numeric',
-            timeZone: EDMONTON_TIME_ZONE,
+            timeZone: 'UTC',
         });
     }
 
@@ -99,7 +96,7 @@ const { safeLink, safeImage } = require('./safe-url.cjs');
     }
 
     function renderEvent(event) {
-        if (!event || !isFutureOrToday(event.date)) {
+        if (!eventVisibility(event).visible) {
             renderEmptyEvent('Details of our next Tamil Mass will be announced soon.');
             return;
         }
@@ -110,12 +107,14 @@ const { safeLink, safeImage } = require('./safe-url.cjs');
         const registerLink = document.getElementById('register-link');
         const reminderButton = document.getElementById('reminder-button');
 
+        const card = document.getElementById('event-card');
+        if (card) card.dataset.state = 'visible';
         if (details) details.classList.remove('hidden');
         if (empty) empty.classList.add('hidden');
 
         if (image) {
             image.src = safeImage(event.image?.asset?.url);
-            image.alt = event.title ? `${event.title} poster` : 'ETCF upcoming event poster';
+            image.alt = event.title ? `${event.title} poster` : 'ETCF featured event poster';
         }
 
         setText('event-title', event.title || 'Tamil Mass');
@@ -151,30 +150,64 @@ const { safeLink, safeImage } = require('./safe-url.cjs');
     }
 
     function setupSanityEvent() {
-        const client = getClient();
+        // Event visibility is editorial control, so read the published API
+        // directly rather than waiting for a cached response to expire.
+        const client = getClient(false);
         if (!client) {
             renderEmptyEvent('Event details could not load. Please check back soon.');
             return;
         }
 
-        client.fetch(`*[_type == "eventCard"] | order(_createdAt desc)[0] {
-            title,
-            subtitle,
-            description,
-            date,
-            time,
-            venue,
-            reminderButtonText,
-            registerURL,
-            calendarTitle,
-            calendarDescription,
-            calendarLocation,
-            calendarStartTime,
-            calendarEndTime,
-            image { asset->{ url } }
-        }`, { tag: 'homepage-event' })
-            .then(renderEvent)
-            .catch(() => renderEmptyEvent('Event details could not load. Please check back soon.'));
+        let currentEvent = null;
+        let loaded = false;
+        let pending = false;
+        let boundaryTimer;
+
+        function updateVisibility() {
+            window.clearTimeout(boundaryTimer);
+            renderEvent(currentEvent);
+            const { nextChange } = eventVisibility(currentEvent);
+            if (nextChange !== null) {
+                // Long schedules must not overflow the browser's timer limit.
+                boundaryTimer = window.setTimeout(updateVisibility,
+                    Math.min(Math.max(1, nextChange - Date.now()), 2147483647));
+            }
+        }
+
+        function refresh() {
+            if (pending) return;
+            pending = true;
+            client.fetch(eventQuery, {}, { tag: 'homepage-event' })
+                .then(event => {
+                    currentEvent = event;
+                    loaded = true;
+                    updateVisibility();
+                })
+                .catch(() => {
+                    // A temporary outage must not remove a successfully loaded
+                    // event. Its existing schedule continues to apply offline.
+                    if (!loaded) renderEmptyEvent('Event details could not load. Please check back soon.');
+                })
+                .finally(() => { pending = false; });
+        }
+
+        refresh();
+        window.setInterval(() => {
+            if (!document.hidden) refresh();
+        }, 60000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                if (loaded) updateVisibility();
+                refresh();
+            }
+        });
+        window.addEventListener('online', refresh);
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) {
+                if (loaded) updateVisibility();
+                refresh();
+            }
+        });
     }
 
     function messageIsCurrent(message) {

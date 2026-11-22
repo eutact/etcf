@@ -85,8 +85,13 @@ The website still reads:
 - Types: `eventCard`, `tickerCard`, `annualCalendar`.
 
 Before a public release, review the actual published event date, description,
-time, venue and calendar reminder values. An expired/missing event shows the
-existing “details coming soon” state. Expired dated ticker messages are hidden.
+time, venue and calendar reminder values. The featured event stays visible after
+its event date until replaced, disabled with **Show on Website**, or hidden by an
+optional **Scheduled window**. Missing or hidden events show the existing
+“details coming soon” state. Display schedules use Edmonton time in Studio and
+are independent of event/reminder dates. Existing events need no migration.
+Deploy the frontend before Studio so these controls are supported when editors
+start using them. Expired dated ticker messages are hidden.
 
 The annual calendar uses the current published Edmonton calendar year and shows
 that year’s past and upcoming events. If no published calendar exists, or the

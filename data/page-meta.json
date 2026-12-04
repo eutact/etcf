@@ -71,6 +71,14 @@
     "bodyClass": "inner-page",
     "htmlClass": ""
   },
+  "partners-and-supporters": {
+    "path": "/partners-and-supporters",
+    "title": "Partners & Supporters | Edmonton Tamil Catholic Family",
+    "description": "Explore ETCF’s vision, mission and ways to get involved. Contact Edmonton Tamil Catholic Family about community partnerships, sponsorship and support.",
+    "schemaType": "WebPage",
+    "bodyClass": "inner-page",
+    "htmlClass": ""
+  },
   "brand-assets": {
     "path": "/brand-assets.html",
     "title": "Brand Assets & Logo Downloads | Edmonton Tamil Catholic Family",

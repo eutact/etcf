@@ -27,13 +27,14 @@ http://localhost:3000; use `npm start -- --port 8000` for another port.
 The existing `.html` addresses are Next.js routes, including `index.html`,
 `gallery.html`, `kids-resources.html`, `kids-play.html`, `privacy-policy.html`,
 `terms.html`, `tamil-catholics-canada.html` and `brand-assets.html`. Their hashes and query parameters remain supported.
+Partners & Supporters uses the clean URL `/partners-and-supporters`.
 Generated HTML in `out/` is build output, not a separate website source.
 
 ## Source layout
 
 - `pages/`: Next.js routes, document attributes and global styles.
 - `components/home/`: homepage sections.
-- `components/pages/`: the eight page components.
+- `components/pages/`: the eleven page components.
 - `components/site/`: shared navigation, footers, metadata and browser initialization.
 - `data/page-meta.json`: page titles, descriptions, canonical paths and document classes.
 - `data/site-seo.json`: shared organization, contact and social-image details.
@@ -91,7 +92,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Browser checks cover all eight pages, local asset responses, responsive layouts,
+Browser checks cover all eleven pages, local asset responses, responsive layouts,
 Ruban's portrait, calendar tabs, committee disclosures, gallery, forms and all
 three games. External submissions, CMS responses and embeds are intercepted;
 tests do not send messages or change published content.
@@ -139,6 +140,28 @@ to `https://labs.rubangino.ca/`. The footer uses one, two or four columns with a
 wrapping legal/copyright row, and the game room has a compact light version.
 Credit and legal links retain a 44px minimum touch height.
 
+
+## Partners & Supporters
+
+`/partners-and-supporters` introduces ETCF’s existing vision and mission, four
+clearly marked acknowledgement placeholders, ways to get involved and email
+enquiries to `info@edmontontamilcatholics.ca`. It does not list any confirmed
+partner, sponsor or supporter, use third-party logos, collect payments or promise
+advertising benefits or tax receipts. Confirm actual arrangements and permission
+to publish before replacing a placeholder. The wording is for review and does
+not establish a partnership or sponsorship agreement.
+
+The page is linked only from footer resources and the About dropdown (desktop
+and mobile). The About destination remains separate from its disclosure toggle.
+Native details/summary keeps the desktop dropdown usable without JavaScript;
+keyboard Escape, focus departure, outside input and mobile menu closure reset it.
+The page reuses ETCF’s palette and scroll-motion controller, including reduced
+motion preferences. Its canonical URL, sitemap and LLM summaries use the clean
+route. The local static preview maps that route to its exported HTML file.
+
+Research: the navigation follows the [W3C disclosure with top-level links](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation-hybrid/)
+approach. The copy avoids assumptions about receipting and sponsorship benefits,
+informed by the [CRA sponsorship guidance](https://www.canada.ca/en/revenue-agency/services/charities-giving/charities/operating-a-registered-charity/receiving-gifts/sponsorship.html).
 
 ## Brand assets
 
